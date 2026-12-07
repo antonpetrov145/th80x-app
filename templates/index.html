@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TH80 X Control</title>
+<style>
+  :root { color-scheme: light dark; --accent: #3b82f6; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+         font: 16px/1.5 system-ui, sans-serif; background: Canvas; color: CanvasText; }
+  main { text-align: center; padding: 2rem; max-width: 26rem; }
+  h1 { font-size: 1.1rem; font-weight: 600; margin: 0 0 1.5rem; opacity: .75; }
+  #clock { font: 600 3.5rem/1 ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  #date { opacity: .7; margin: .5rem 0 2rem; }
+  button { font: inherit; font-weight: 600; padding: .75rem 1.75rem; border: 0; border-radius: .6rem;
+           background: var(--accent); color: white; cursor: pointer; }
+  button:hover { filter: brightness(1.1); }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  button:disabled { opacity: .5; cursor: default; }
+  #status { min-height: 3em; margin-top: 1.25rem; }
+  .ok { color: #16a34a; } .err { color: #dc2626; }
+  small { display: block; margin-top: 2rem; opacity: .6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>EPOMAKER TH80 X · Screen clock</h1>
+  <div id="clock" aria-hidden="true">--:--:--</div>
+  <div id="date"></div>
+  <button id="sync">Set keyboard clock</button>
+  <p id="status" role="status" aria-live="polite"></p>
+  <small>Uses this computer's time. Keyboard must be connected with the USB cable.</small>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const status = (msg, cls = "") => { $("status").textContent = msg; $("status").className = cls; };
+
+$("sync").onclick = async () => {
+  $("sync").disabled = true;
+  try {
+    const r = await fetch("/api/clock", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error);
+    status(`Set to ${new Date(data.time).toLocaleTimeString()} ✓`, "ok");
+  } catch (e) {
+    status(e instanceof TypeError ? "App server isn't running. Start it again." : e.message, "err");
+  } finally {
+    $("sync").disabled = false;
+  }
+};
+
+function tick() {
+  const n = new Date();
+  $("clock").textContent = n.toLocaleTimeString([], { hour12: false });
+  $("date").textContent = n.toLocaleDateString([], { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+}
+tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
