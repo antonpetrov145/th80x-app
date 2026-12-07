@@ -1,7 +1,7 @@
 # EPOMAKER TH80 X control (Linux)
 
 A small local web app for the parts of the Epomaker TH80 X that Epomaker's Windows/macOS software
-normally handles. Right now it sets the **screen clock**. It is built to grow: more settings later.
+normally handles. Right now it sets the **screen clock**. Since its chrome app doesn't work for me.
 
 ## Run
 
