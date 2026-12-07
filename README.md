@@ -72,8 +72,6 @@ Where to find packet formats: epomaker-controller (RGB, per-key colours, images 
 OpenRGB, which already supports this keyboard's lighting (`openrgb`, installed).
 Do not send packets you don't know: wrong commands can change keyboard settings.
 
-Ideas for what to build next, with how sure we are that each works: [UPGRADE.md](UPGRADE.md).
-
 ## Security
 
 The server listens on `127.0.0.1` only, so other machines can't reach it. The API only accepts JSON,
